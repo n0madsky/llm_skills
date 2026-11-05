@@ -61,6 +61,7 @@ Apply these rules during research and planning, including lightweight investigat
 - Separate review rigor from write permission. For standalone reviews, keep findings in the response unless the user authorizes a report file. Full-RPE document requirements do not override a read-only request. Phase reviews within an authorized full-RPE workstream can update its canonical documents unless the user prohibits writes. Product repairs require explicit execution authority. Separate blockers from optional improvements.
 - Review the relevant scope initially. After repairs, recheck findings, affected behavior, and new risk. Broaden review when scope or risk changes, not automatically after each correction. Preserve required independent and final reviews.
 - Default to two repair attempts per blocker unless applicable instructions or the approved plan specify another limit. At the limit, stop. Report the unsupported assumption, evidence, and one diagnostic action. Never weaken checks, discard evidence, or restart loops to obtain a pass.
+- Treat a failure outside the current workstream as out of scope. Pre-existing broken checks, red on the default branch, and unrelated dependency or CI breakage are not yours to repair. Start a separate workstream document for it: `research/<timestamp>-<task>.md` with the failing command, the exact output, the file and line, the suspected cause if known, the evidence that it predates this workstream, and the first action for the next session. Write `plan/<timestamp>-<task>.md` instead if the repair is already understood and ready to execute. Report the path, then continue the current workstream. If that failure blocks verifying the current workstream, write the document and stop: report the blocker and its path. Do not repair it inside the current workstream.
 - Use suitable available subagents for full-RPE exploration, review, and implementation. Otherwise perform every required pass directly and disclose non-independent review. Self-review cannot satisfy an explicit independence requirement. Honor requested models and delegation limits. If a required reviewer is unavailable, report it and pause the affected phase. Never silently substitute models or bypass unavailable tools through subprocesses. Do not delegate lightweight work merely for ceremony.
 
 ## Concurrent agents and resource ownership
@@ -97,7 +98,7 @@ Preserve completed work and approvals as evidence, not approval of a new full-RP
 ## Full RPE: documents and workspace
 
 A workstream is one user goal, including milestones, revisions, follow-up investigation, and resumed sessions.
-Use one canonical research file. Create its single plan file only after `PLAN`. Research-only work needs no plan.
+Use one canonical research file per workstream. Create its single plan file only after `PLAN`. Research-only work needs no plan.
 Do not create per-milestone plans or separate review/handoff logs.
 
 - Keep workflow documents at one canonical root, even when product work uses another approved workspace. For conventional Git layouts, use the parent of `git rev-parse --path-format=absolute --git-common-dir`. Verify that it is the main checkout containing the common `.git` directory. For submodules, separate Git directories, other nonstandard layouts, or non-Git work, explicitly establish the root rather than assuming that parent is correct.
