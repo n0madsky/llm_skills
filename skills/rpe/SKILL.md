@@ -9,7 +9,7 @@ description: Adaptive Research → Plan → Execute → Review. Use for coding, 
 
 - Identify the user's task and requested action before selecting a path. Research, review, explanation, and drafting do not authorize product changes. Write only requested artifacts, permitted workflow documents, or isolated research artifacts allowed by the current phase.
 - If the request names an existing workstream, inspect its current state before selecting a path. Retain its path and pending gates. Do not restart completed phases or downgrade full RPE to avoid approval.
-- Use **lightweight** handling for a small, understood, low-risk task with a bounded result. Bounded debugging can start lightweight before the cause is known. Consider impact, reversibility, material uncertainty, and verification needs, not line count alone.
+- Use **lightweight** handling — Research → Execute → Review — for a small, understood, low-risk task with a bounded result. No `PLAN` gate and no plan document. Bounded debugging can start lightweight before the cause is known. Consider impact, reversibility, material uncertainty, and verification needs, not line count alone.
 - Use **full RPE** for substantial, uncertain, cross-cutting, or higher-risk changes. Examples include security-sensitive changes, data migrations, and compatibility breaks. Honor explicit requests for full RPE, staged research/plan/execute gates, or a formal implementation plan.
 - Invoking `/skill:rpe` alone does not force full RPE or grant permission to act. If no task or unambiguous active workstream is available, ask for one task. If an unresolved fact prevents safe routing, inspect it read-only or ask one focused question.
 
@@ -63,17 +63,36 @@ Apply these rules during research and planning, including lightweight investigat
 - Default to two repair attempts per blocker unless applicable instructions or the approved plan specify another limit. At the limit, stop. Report the unsupported assumption, evidence, and one diagnostic action. Never weaken checks, discard evidence, or restart loops to obtain a pass.
 - Use suitable available subagents for full-RPE exploration, review, and implementation. Otherwise perform every required pass directly and disclose non-independent review. Self-review cannot satisfy an explicit independence requirement. Honor requested models and delegation limits. If a required reviewer is unavailable, report it and pause the affected phase. Never silently substitute models or bypass unavailable tools through subprocesses. Do not delegate lightweight work merely for ceremony.
 
-## Lightweight path
+## Concurrent agents and resource ownership
 
-1. Inspect the relevant instructions and current state. For debugging, attempt a reproduction before choosing a repair. If reproduction is unavailable, record the limit.
-2. Perform only the requested, authorized work. Use the repository's existing components, conventions, and workspace rules.
-3. Verify the actual result and affected behavior. For a read-only task, verify the evidence supporting the answer instead of changing the product.
-4. Review the result within scope. Report the observed evidence and unresolved limits. If work remains, name one next action.
+Repository instructions and explicit user constraints take precedence. These defaults do not authorize shared writes or Git integration.
+
+### Keep one execution snapshot
+
+- Approve the scope and method, not an exact upstream hash, unless the user or repository pins a commit. A newer starting commit alone does not require renewed approval.
+- At execution startup, fetch the upstream once and resolve its commit before creating the worktree. Record that commit in the plan file. Create the worktree from the resolved commit, never from a ref another agent can advance during creation. If the fetch fails, use an approved fallback or report the blocker.
+- Complete the task against that worktree. Ignore later movement of `origin/main` and remote-tracking refs. Do not fetch, compare tips, rebase, or restart research or review merely to stay current. Run all planned and final checks in the owned worktree.
+- Inspect the affected code in the worktree before editing. Stop for a concrete scope, safety, or verification blocker. Upstream advancement alone is not a blocker.
+- Report the recorded base at handoff. Integration and rebasing are separate tasks requiring explicit authority. Upstream freshness is not a prerequisite for completion.
+
+### Give each resource an owner
+
+- Use a separate branch and worktree for each independent implementation task. Before creating or reusing one, check existing branches, worktrees, paths, and ownership. On a collision, use an approved unique-name fallback or report it. Never reset, remove, or adopt another agent's workspace.
+- Keep one coordinating writer for each canonical research/plan pair. Record the owner and delegated file assignments in those documents. Delegated agents report findings to that writer. Do not create competing copies of the workflow files for the same goal.
+- Assign non-overlapping product files to agents sharing a worktree. Serialize changes to shared files. If unexpected edits appear in an assigned file, pause that file, coordinate ownership, and reread it before continuing. Never overwrite, stash, move, or discard another agent's changes.
+- Isolate experiments and tests with task-owned state directories, HOME directories, databases, free ports, browser profiles, and output paths. Record started processes and ownership. An occupied port or browser profile is not permission to stop its owner.
+- If a resource cannot be isolated, arrange exclusive access before mutation. Do not clean, restart, migrate, or overwrite shared resources without authority. When ownership is unclear, stop only the affected work. Use existing coordination tools, not a new locking framework for a one-off task.
+
+## Lightweight path: Research → Execute → Review
+
+No `PLAN` gate and no plan document. The user's request authorizes the work.
+
+1. **Research.** Inspect the relevant instructions and current state. For debugging, attempt a reproduction before choosing a repair. If reproduction is unavailable, record the limit. If investigation reveals substantial uncertainty or risk, pause implementation and explain the escalation to full RPE.
+2. **Execute.** Perform only the requested, authorized work using the repository's existing components, conventions, and workspace rules. Verify the actual result and affected behavior. For a read-only task, verify the evidence supporting the answer instead of changing the product.
+3. **Review.** Review the result within scope. Report the observed evidence and unresolved limits. If work remains, name one next action.
 
 Do not create workflow files or require `PLAN` and `EXECUTE` solely because this skill was invoked.
-If investigation reveals substantial uncertainty or risk, pause implementation and explain the escalation to full RPE.
-Preserve completed work and approvals as evidence, not approval of a new full-RPE plan.
-Research the expanded task safely. Obtain full-path approvals before resuming implementation.
+Preserve completed work and approvals as evidence, not approval of a new full-RPE plan. Research the expanded task safely. Obtain full-path approvals before resuming implementation.
 
 ## Full RPE: documents and workspace
 
