@@ -1,6 +1,6 @@
 ---
 name: rpe
-description: Adaptive Research → Plan → Execute → Review. Use for coding, analysis, documentation, and operations that need explicit scope and completion evidence. Default to full RPE. Honor explicit full-RPE requests and explicit human overrides that research in session, present the approach, then execute without plan documents. Invoking /skill:rpe does not grant execution approval. Preserve active workflow gates and recorded overrides when resuming.
+description: Adaptive Research → Plan → Execute → Review. Use for coding, analysis, documentation, and operations that need explicit scope and completion evidence. Run authorized routine operations directly. Use full RPE for substantial or uncertain work. Honor explicit full-RPE requests and explicit human overrides that research in session, present the approach, then execute without plan documents. Invoking /skill:rpe does not grant execution approval. Preserve active workflow gates and recorded overrides when resuming.
 ---
 
 # Research → Plan → Execute → Review
@@ -9,14 +9,17 @@ description: Adaptive Research → Plan → Execute → Review. Use for coding, 
 
 - Identify the user's task and requested action before selecting a path. Research, review, explanation, and drafting do not authorize product changes. Write only requested artifacts, permitted workflow documents, or isolated research artifacts allowed by the current phase.
 - If the request names an existing workstream, inspect its current state before selecting a path. Retain its path, recorded override, and pending gates. Do not restart completed phases or skip an approval gate without an explicit human override.
-- Default to **full RPE** for any task that changes the workspace or produces an artifact. It covers substantial, uncertain, cross-cutting, or higher-risk work such as security-sensitive changes, data migrations, and compatibility breaks. Honor explicit requests for full RPE, staged research/plan/execute gates, or a formal implementation plan.
+- Use **full RPE** when explicitly requested or when the task requires design, has uncertain scope, or carries substantial risk (for example, a data migration). A named target does not make such work routine.
+- Otherwise, execute a routine operation directly when the user specifies the action and target. No new workflow files, `PLAN`, or `EXECUTE` prompt. For example, open a requested PR from the specified branch to its base; do not merge it. A request to rebase does not authorize a force-push.
+- Continue an approved workstream through in-scope repairs using its existing documents. Stop only the affected step if it needs a user decision, an unapproved effect, or cannot proceed within the approved limits. Routine execution does not bypass an active gate or a required permission.
 - Use the **human override** path only when the user explicitly grants it. See **Human override** below. Task size, urgency, reversibility, and silence never grant it.
 - Invoking `/skill:rpe` alone does not force full RPE or grant permission to act. If no task or unambiguous active workstream is available, ask for one task. If an unresolved fact prevents safe routing, inspect it read-only or ask one focused question.
 
 ## State the task contract
 
 For a direct factual answer with no proposed actions, answer directly. Do not add a contract or workflow files.
-For a task, use minimal read-only orientation to establish its contract before implementation or substantive investigation.
+For a direct routine operation, verify the target, perform the authorized action, and report the observed result. No five-line contract is needed.
+For full RPE or a human override, use minimal read-only orientation to establish its contract before implementation or substantive investigation.
 State five short lines. Include the selected path and its reason in the phase line.
 
 1. **Goal / done when:** the observable result, target environment, and evidence that proves it.
@@ -61,7 +64,7 @@ Apply these rules during research and planning, including investigation before a
 - Separate review rigor from write permission. For standalone reviews, keep findings in the response unless the user authorizes a report file. Full-RPE document requirements do not override a read-only request. Phase reviews within an authorized full-RPE workstream can update its canonical documents unless the user prohibits writes. Product repairs require explicit execution authority. Separate blockers from optional improvements.
 - Review the relevant scope initially. After repairs, recheck findings, affected behavior, and new risk. Broaden review when scope or risk changes, not automatically after each correction. Preserve required independent and final reviews.
 - Default to two repair attempts per blocker unless applicable instructions or the approved plan specify another limit. At the limit, stop. Report the unsupported assumption, evidence, and one diagnostic action. Never weaken checks, discard evidence, or restart loops to obtain a pass.
-- Treat a failure outside the current workstream as out of scope. Pre-existing broken checks, red on the default branch, and unrelated dependency or CI breakage are not yours to repair. Start a separate workstream document for it: `research/<timestamp>-<task>.md` with the failing command, the exact output, the file and line, the suspected cause if known, the evidence that it predates this workstream, and the first action for the next session. Write `plan/<timestamp>-<task>.md` instead if the repair is already understood and ready to execute. Report the path, then continue the current workstream. If that failure blocks verifying the current workstream, write the document and stop: report the blocker and its path. Do not repair it inside the current workstream.
+- Judge repair scope by the requested outcome, not by which branch first failed. If the user asks to fix PR CI, the failing check can be in scope even when it also fails on the default branch; use the existing workstream. Do not repair unrelated failures. For an unrelated failure in full RPE, start a separate workstream document: `research/<timestamp>-<task>.md` with the failing command, the exact output, the file and line, the suspected cause if known, the evidence that it predates this workstream, and the first action for the next session. Write `plan/<timestamp>-<task>.md` instead if the repair is already understood and ready to execute. Report the path, then continue the current workstream. If that failure blocks verifying the current workstream, write the document and stop: report the blocker and its path. Do not repair it inside the current workstream.
 - Use suitable available subagents for full-RPE exploration, review, and implementation. Otherwise perform every required pass directly and disclose non-independent review. Self-review cannot satisfy an explicit independence requirement. Honor requested models and delegation limits. If a required reviewer is unavailable, report it and pause the affected phase. Never silently substitute models or bypass unavailable tools through subprocesses. Do not delegate work merely for ceremony.
 
 ## Concurrent agents and resource ownership
@@ -71,7 +74,7 @@ Repository instructions and explicit user constraints take precedence. These def
 ### Keep one execution snapshot
 
 - Approve the scope and method, not an exact upstream hash, unless the user or repository pins a commit. A newer starting commit alone does not require renewed approval.
-- At execution startup, fetch the upstream once and resolve its commit before creating the worktree. Record that commit in the plan file. Create the worktree from the resolved commit, never from a ref another agent can advance during creation. If the fetch fails, use an approved fallback or report the blocker.
+- At execution startup, fetch the upstream once and resolve its commit before creating the worktree. Record that commit in the plan file if one exists. Create the worktree from the resolved commit, never from a ref another agent can advance during creation. If the fetch fails, use an approved fallback or report the blocker.
 - Complete the task against that worktree. Ignore later movement of `origin/main` and remote-tracking refs. Do not fetch, compare tips, rebase, or restart research or review merely to stay current. Run all planned and final checks in the owned worktree.
 - Inspect the affected code in the worktree before editing. Stop for a concrete scope, safety, or verification blocker. Upstream advancement alone is not a blocker.
 - Report the recorded base at handoff. Integration and rebasing are separate tasks requiring explicit authority. Upstream freshness is not a prerequisite for completion.
@@ -184,7 +187,7 @@ A recorded human override skips this gate; the accepted in-session approach repl
 
 ## Resume, escalation, and changed direction
 
-- Before resuming, read the contract, recorded override, and canonical documents. Verify relevant files and external state. Continue from the last verified phase and next action without blindly repeating completed or uncertain actions.
+- Before resuming, read the user's request and any existing contract, recorded override, and canonical documents. Verify relevant files and external state. Continue from the last verified phase and next action without blindly repeating completed or uncertain actions.
 - Preserve the path and gates across compaction and sessions. Verify approval against the user message, directly or through its conversation reference. For a human override, verify the recorded quote and the accepted approach. Use available history lookup before requesting repeat approval. A plan's or agent's assertion alone is insufficient.
 - A recorded human override stays in force only for its stated task. Material scope or direction changes return to the override's approach review or to full RPE.
 - Preserve completed work and approvals as evidence, not as approval of a new full-RPE plan or different scope. Research an expanded task safely. Obtain the applicable approval or override before resuming implementation.
