@@ -84,9 +84,11 @@ Combine fields where that improves clarity. Keep all applicable requirements. In
 
 ### 4. REVIEW PLAN
 
-Review feasibility, completeness, dependencies, acceptance checks, safety, and authority. Apply the relevant Tao skill when available. Return feasibility gaps to research. Correct the same plan and present its full reviewed text, revision, path, remaining limits, and required permissions together.
+If available, read and apply [rpe-review-plan](../rpe-review-plan/SKILL.md) to the current plan. Otherwise review feasibility, completeness, dependencies, acceptance checks, safety, and authority.
 
-Request explicit `EXECUTE` approval **in response to that reviewed plan**. Record the user message and revision. `PLAN` authorizes planning only. An initial request saying `EXECUTE` cannot approve a plan that does not yet exist.
+Apply the relevant Tao skill when available. Return feasibility gaps to research. Correct the same plan within the approved scope. Present its full reviewed text, revision, path, remaining limits, and required permissions together.
+
+Only when the plan is ready, request explicit `EXECUTE` approval **in response to that reviewed plan**. Record the user message and revision. `PLAN` authorizes planning only. An initial request saying `EXECUTE` cannot approve a plan that does not yet exist.
 
 ## Execution, review, and handoff
 
@@ -104,7 +106,12 @@ Do not repair unrelated failures in this workstream. In full RPE, record a separ
 
 ### 6. TEST AND CODE REVIEW
 
-Review the whole result against the approved scope. For code, inspect correctness, security, compatibility, error paths, tests, and unintended changes. For documents or analysis, verify facts, sources, calculations, requirements, and usability. Run the planned checks and required repository tests. After repairs, recheck affected behavior and new risks. Broaden review only for changed scope or risk. Keep the final review.
+Review the whole result against the approved scope.
+
+- For code, read and apply [rpe-review-code](../rpe-review-code/SKILL.md) when available. Otherwise inspect correctness, security, compatibility, error paths, tests, and unintended changes.
+- For documents or analysis, verify facts, sources, calculations, requirements, and usability.
+
+Run the planned checks and required repository tests. After repairs, recheck affected behavior and new risks. Broaden review only for changed scope or risk. Keep the final review.
 
 Use suitable available subagents for full-RPE exploration, review, and implementation. Otherwise perform the required passes yourself and disclose self-review. Honor requested models and delegation limits. If independence is required and no eligible reviewer is available, pause that phase. Do not substitute a model or bypass an unavailable tool through a subprocess.
 
