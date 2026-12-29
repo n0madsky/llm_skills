@@ -12,7 +12,7 @@ env -i PATH="$PATH" HOME="$sandbox" CODEX_HOME="$sandbox/codex" \
 	PI_CODING_AGENT_DIR="$sandbox/pi" bash ./install.sh >/dev/null
 
 for dir in "$sandbox/.claude/skills" "$sandbox/codex/skills" "$sandbox/pi/skills"; do
-	for name in rpe rpe-review-plan rpe-review-code; do
+	for name in rpe rpe-review-plan rpe-review-code pr-stack; do
 		file="$dir/$name/SKILL.md"
 		if [[ ! "$file" -ef "$root/skills/$name/SKILL.md" ]] || ! grep -Fxq "name: $name" "$file"; then
 			echo "Wrong or missing installed skill: $file" >&2
@@ -40,3 +40,18 @@ check_phase() {
 
 check_phase 4 rpe-review-plan
 check_phase 6 rpe-review-code
+
+# Each draft command must target the intended parent without prompts or implicit pushes.
+# Inspect the installed examples as text. Never execute commands from Markdown.
+creates=$(grep '^[[:space:]]*gh pr create ' "$sandbox/pi/skills/pr-stack/SKILL.md") || {
+	echo 'Missing draft PR command' >&2
+	exit 1
+}
+while IFS= read -r create; do
+	for arg in '-R "$repo"' '--draft' '--base "$target"' '--head "$branch"' '--title "$title"' '--body-file -'; do
+		if [[ " $create " != *" $arg "* ]]; then
+			echo "Missing draft PR argument: $arg" >&2
+			exit 1
+		fi
+	done
+done <<< "$creates"

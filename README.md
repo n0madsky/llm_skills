@@ -10,6 +10,16 @@ under `skills/` is one skill with a `SKILL.md` file.
 | `rpe` | Research → Plan → Execute → Review workflow with explicit approval gates. |
 | `rpe-review-plan` | Find missing decisions, dependencies and acceptance checks before execution. |
 | `rpe-review-code` | Review local changes or a pull request for defects, regressions and merge readiness. |
+| `pr-stack` | Split a large PR into reviewable changes and maintain the stack through merge. |
+
+## Plan a PR stack with Psi
+
+```text
+/skill:pr-stack Split PR #123 into smaller PRs. Plan only.
+```
+
+The plan lists each PR’s base, scope, dependencies, and checks. Independent
+changes target the integration branch instead of the preceding PR.
 
 ## Review with Psi
 
@@ -39,7 +49,7 @@ This links every skill into `~/.claude/skills`, `~/.codex/skills`, and
 `~/.pi/agent/skills`. Override the codex and pi roots with `CODEX_HOME` and
 `PI_CODING_AGENT_DIR`. Restart the agent to load the skills.
 
-## Verify the review skills
+## Verify the skills
 
 Run `./test.sh` from the checkout. It runs the installer in a temporary home,
 verifies all three sets of skill links and checks the RPE review references.
